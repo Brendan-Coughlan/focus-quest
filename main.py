@@ -15,21 +15,25 @@ def main():
     duration = args.duration * 60
     start_time = time.monotonic()
 
-    while True:
-        current_time = time.monotonic()
-        elapsed_time = current_time - start_time
+    try:
+        while True:
+            current_time = time.monotonic()
+            elapsed_time = current_time - start_time
 
-        remaining_time = max(0, math.ceil(duration - elapsed_time))
-        minutes, seconds = divmod(remaining_time, 60)
+            remaining_time = max(0, math.ceil(duration - elapsed_time))
+            minutes, seconds = divmod(remaining_time, 60)
 
-        if remaining_time == 0:
-            break
+            if remaining_time == 0:
+                break
 
-        print(f"Time remaining: {minutes:02d}:{seconds:02d}", end="\r", flush=True)
+            print(f"Time remaining: {minutes:02d}:{seconds:02d}", end="\r", flush=True)
 
-        time.sleep(0.1)
+            time.sleep(0.1)
 
-    print("\nQuest complete!")
+        print("\nQuest complete!")
+    except KeyboardInterrupt:
+        print("\nQuest abandoned!")
+
 
 if __name__ == "__main__":
     main()
