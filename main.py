@@ -3,9 +3,21 @@ import time
 import argparse
 
 
+def print_welcome_banner():
+    print("Welcome to Focus Quest!")
+
+
+def print_quest_status(name, minutes, seconds):
+    print(f"{name} - Time remaining: {minutes:02d}:{seconds:02d}", end="\r", flush=True)
+
+
 def main():
+    print_welcome_banner()
+
     parser = argparse.ArgumentParser(description="Focus Quest: A gamified command-line focus timer")
-    parser.add_argument("--duration", help="The duration of the timer.", type=int, default=25)
+    
+    parser.add_argument("-d", "--duration", help="The duration of the timer.", type=int, default=25)
+    parser.add_argument("-n", "--name", help="The name of the quest.", type=str, default="Unnamed Quest")
 
     args = parser.parse_args()
 
@@ -26,7 +38,7 @@ def main():
             if remaining_time == 0:
                 break
 
-            print(f"Time remaining: {minutes:02d}:{seconds:02d}", end="\r", flush=True)
+            print_quest_status(args.name, minutes, seconds)
 
             time.sleep(0.1)
 
