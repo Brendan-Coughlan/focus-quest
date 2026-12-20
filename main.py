@@ -1,6 +1,7 @@
 import math
 import time
 import argparse
+import winsound
 
 
 def print_welcome_banner():
@@ -9,6 +10,18 @@ def print_welcome_banner():
 
 def print_quest_status(name, minutes, seconds):
     print(f"{name} - Time remaining: {minutes:02d}:{seconds:02d}", end="\r", flush=True)
+
+
+def play_completion_sound():
+    winsound.Beep(523, 150)
+    winsound.Beep(659, 150)
+    winsound.Beep(784, 150)
+    winsound.Beep(1047, 400)
+    time.sleep(1)
+    winsound.Beep(1047, 400)
+    winsound.Beep(784, 150)
+    winsound.Beep(659, 150)
+    winsound.Beep(523, 150)
 
 
 def main():
@@ -43,6 +56,7 @@ def main():
             time.sleep(0.1)
 
         print("\nQuest complete!")
+        play_completion_sound()
     except KeyboardInterrupt:
         print("\nQuest abandoned!")
 
