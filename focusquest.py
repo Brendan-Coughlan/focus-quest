@@ -63,9 +63,12 @@ def parse_arguments():
 
 
 def validate_arguments(args):
-    if args.command == "start" and args.duration <= 0:
-        print("Duration must be a positive integer.")
-        return False
+    if args.command == "start":
+        if args.duration <= 0:
+            print("Duration must be a positive integer.")
+            return False
+    elif args.command == "history":
+        pass
 
     return True
 
