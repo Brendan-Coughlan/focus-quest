@@ -8,8 +8,12 @@ import json
 from sessions import save_session, load_sessions
 
 
+def get_terminal_width() -> int:
+    return shutil.get_terminal_size(fallback=(80, 24)).columns
+
+
 def print_welcome_banner() -> None:
-    width = shutil.get_terminal_size(fallback=(80, 24)).columns
+    width = get_terminal_width()
     print("=" * width)
     print("FOCUS QUEST".center(width))
     print("Every minute counts!".center(width))
@@ -17,7 +21,8 @@ def print_welcome_banner() -> None:
 
 
 def print_quest_status(name: str, minutes: int, seconds: int) -> None:
-    print(f"{name} - Time remaining: {minutes:02d}:{seconds:02d}", end="\r", flush=True)
+    width = get_terminal_width()
+    print(f"{name} - Time remaining: {minutes:02d}:{seconds:02d}".center(width), end="\r", flush=True)
 
 
 def play_completion_sound() -> None:
@@ -42,6 +47,8 @@ def parse_arguments() -> argparse.Namespace:
     start_parser.add_argument("-d", "--duration", help="The duration of the timer.", type=int, default=25)
     start_parser.add_argument("-n", "--name", help="The name of the quest.", type=str, default="Unnamed Quest")
 
+    history_parser.add_argument("-l", "--limit", help="Limit the number of history entries displayed.", type=int, default=10)
+
     return parser.parse_args()
 
 
@@ -51,12 +58,15 @@ def validate_arguments(args: argparse.Namespace) -> bool:
             print("Duration must be a positive integer.")
             return False
     elif args.command == "history":
-        pass
+        if args.limit <= 0:
+            print("Limit must be a positive integer.")
+            return False
 
     return True
 
 
 def run_timer(duration: int, name: str) -> None:
+    width = get_terminal_width()
     start_time = time.monotonic()
     try:
         while True:
@@ -71,18 +81,19 @@ def run_timer(duration: int, name: str) -> None:
             if remaining_time == 0:
                 break
 
-        print("\nQuest complete!")
+        print("\n" + "Quest complete!".center(width))
 
         save_session(name, duration, elapsed_time, True)
         play_completion_sound()
     except KeyboardInterrupt:
-        print("\nQuest abandoned!")
+        print("\n" + "Quest abandoned!".center(width))
         
         save_session(name, duration, elapsed_time, False)
 
 
 def command_dispatcher(args: argparse.Namespace) -> None:
     if args.command == "start":
+        print_welcome_banner()
         duration = args.duration * 60
         run_timer(duration, args.name)
     elif args.command == "history":
@@ -90,7 +101,7 @@ def command_dispatcher(args: argparse.Namespace) -> None:
         if not sessions:
             print("No session history found.")
         else:
-            for session in sessions:
+            for session in sessions[:args.limit]:
                 timestamp = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(session["timestamp"]))
                 name = session["name"]
                 duration = session["duration"]
@@ -100,8 +111,6 @@ def command_dispatcher(args: argparse.Namespace) -> None:
 
 
 def main() -> None:
-    print_welcome_banner()
-
     args = parse_arguments()
 
     if not validate_arguments(args):
