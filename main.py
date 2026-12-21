@@ -26,11 +26,12 @@ def play_completion_sound():
     winsound.Beep(523, 150)
 
 
-def save_session(name, duration, completed, filename="data/sessions.json"):
+def save_session(name, duration, elapsed_time, completed, filename="data/sessions.json"):
     session = {
         "timestamp": time.time(),
         "name": name,
         "duration": duration,
+        "elapsed_time": elapsed_time,
         "completed": completed
     }
 
@@ -48,44 +49,60 @@ def save_session(name, duration, completed, filename="data/sessions.json"):
         json.dump(sessions, f, indent=4)
 
 
-def main():
-    print_welcome_banner()
-
+def parse_arguments():
     parser = argparse.ArgumentParser(description="Focus Quest: A gamified command-line focus timer")
-    
-    parser.add_argument("-d", "--duration", help="The duration of the timer.", type=int, default=25)
-    parser.add_argument("-n", "--name", help="The name of the quest.", type=str, default="Unnamed Quest")
+    subparsers = parser.add_subparsers(dest="command", required=True)
 
-    args = parser.parse_args()
+    start_parser = subparsers.add_parser("start", help="Start a new focus quest")
 
-    if args.duration <= 0:
-        parser.error("Duration must be a positive integer.")
+    start_parser.add_argument("-d", "--duration", help="The duration of the timer.", type=int, default=25)
+    start_parser.add_argument("-n", "--name", help="The name of the quest.", type=str, default="Unnamed Quest")
 
-    duration = args.duration * 60
+    return parser.parse_args()
+
+
+def validate_arguments(args):
+    if args.duration is not None and args.duration <= 0:
+        print("Duration must be a positive integer.")
+        return False
+
+    return True
+
+
+def run_timer(duration, name):
     start_time = time.monotonic()
-
     try:
         while True:
             current_time = time.monotonic()
             elapsed_time = current_time - start_time
-
             remaining_time = max(0, math.ceil(duration - elapsed_time))
-            minutes, seconds = divmod(remaining_time, 60)
 
+            minutes, seconds = divmod(remaining_time, 60)
+            print_quest_status(name, minutes, seconds)
+            time.sleep(0.1)
+            
             if remaining_time == 0:
                 break
 
-            print_quest_status(args.name, minutes, seconds)
-
-            time.sleep(0.1)
-
         print("\nQuest complete!")
+        
+        save_session(name, duration, elapsed_time, True)
         play_completion_sound()
-        save_session(args.name, duration, True)
     except KeyboardInterrupt:
         print("\nQuest abandoned!")
-        save_session(args.name, duration, False)
+        
+        save_session(name, duration, elapsed_time, False)
 
+def main():
+    print_welcome_banner()
+
+    args = parse_arguments()
+
+    if not validate_arguments(args):
+        return
+
+    duration = args.duration * 60
+    run_timer(duration, args.name)
 
 if __name__ == "__main__":
     main()
