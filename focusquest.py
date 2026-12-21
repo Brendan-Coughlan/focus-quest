@@ -54,6 +54,7 @@ def parse_arguments():
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     start_parser = subparsers.add_parser("start", help="Start a new focus quest")
+    history_parser = subparsers.add_parser("history", help="View past focus quests")
 
     start_parser.add_argument("-d", "--duration", help="The duration of the timer.", type=int, default=25)
     start_parser.add_argument("-n", "--name", help="The name of the quest.", type=str, default="Unnamed Quest")
@@ -62,7 +63,7 @@ def parse_arguments():
 
 
 def validate_arguments(args):
-    if args.duration is not None and args.duration <= 0:
+    if args.command == "start" and args.duration <= 0:
         print("Duration must be a positive integer.")
         return False
 
@@ -85,13 +86,33 @@ def run_timer(duration, name):
                 break
 
         print("\nQuest complete!")
-        
+
         save_session(name, duration, elapsed_time, True)
         play_completion_sound()
     except KeyboardInterrupt:
         print("\nQuest abandoned!")
         
         save_session(name, duration, elapsed_time, False)
+
+
+def command_dispatcher(args):
+    if args.command == "start":
+        duration = args.duration * 60
+        run_timer(duration, args.name)
+    elif args.command == "history":
+        try:
+            with open("data/sessions.json", "r") as f:
+                sessions = json.load(f)
+                for session in sessions:
+                    timestamp = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(session["timestamp"]))
+                    name = session["name"]
+                    duration = session["duration"]
+                    elapsed_time = session["elapsed_time"]
+                    completed = "Yes" if session["completed"] else "No"
+                    print(f"{timestamp} - {name} - Duration: {duration} - Elapsed: {elapsed_time} - Completed: {completed}")
+        except (FileNotFoundError, json.JSONDecodeError):
+            print("No session history found.")
+
 
 def main():
     print_welcome_banner()
@@ -101,8 +122,8 @@ def main():
     if not validate_arguments(args):
         return
 
-    duration = args.duration * 60
-    run_timer(duration, args.name)
+    command_dispatcher(args)
+
 
 if __name__ == "__main__":
     main()
