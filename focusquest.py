@@ -4,6 +4,7 @@ import time
 import argparse
 import winsound
 import json
+from sessions import save_session, load_sessions
 
 
 def print_welcome_banner() -> None:
@@ -24,30 +25,7 @@ def play_completion_sound() -> None:
     winsound.Beep(784, 150)
     winsound.Beep(659, 150)
     winsound.Beep(523, 150)
-
-
-def save_session(name: str, duration: int, elapsed_time: float, completed: bool, filename: str = "~/data/sessions.json") -> None:
-    session = {
-        "timestamp": time.time(),
-        "name": name,
-        "duration": duration,
-        "elapsed_time": elapsed_time,
-        "completed": completed
-    }
-
-    try:
-        os.makedirs(os.path.expanduser(os.path.dirname(filename)), exist_ok=True)
-
-        with open(os.path.expanduser(filename), "r") as f:
-            sessions = json.load(f)
-    except (FileNotFoundError, json.JSONDecodeError):
-        sessions = []
-
-    sessions.append(session)
-
-    with open(os.path.expanduser(filename), "w") as f:
-        json.dump(sessions, f, indent=4)
-
+    
 
 def parse_arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Focus Quest: A gamified command-line focus timer")
@@ -103,18 +81,17 @@ def command_dispatcher(args: argparse.Namespace) -> None:
         duration = args.duration * 60
         run_timer(duration, args.name)
     elif args.command == "history":
-        try:
-            with open(os.path.expanduser("~/data/sessions.json"), "r") as f:
-                sessions = json.load(f)
-                for session in sessions:
-                    timestamp = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(session["timestamp"]))
-                    name = session["name"]
-                    duration = session["duration"]
-                    elapsed_time = session["elapsed_time"]
-                    completed = "Yes" if session["completed"] else "No"
-                    print(f"{timestamp} - {name} - Duration: {duration} - Elapsed: {elapsed_time} - Completed: {completed}")
-        except (FileNotFoundError, json.JSONDecodeError):
+        sessions = load_sessions()
+        if not sessions:
             print("No session history found.")
+        else:
+            for session in sessions:
+                timestamp = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(session["timestamp"]))
+                name = session["name"]
+                duration = session["duration"]
+                elapsed_time = session["elapsed_time"]
+                completed = "Yes" if session["completed"] else "No"
+                print(f"{timestamp} - {name} - Duration: {duration} - Elapsed: {elapsed_time} - Completed: {completed}")
 
 
 def main() -> None:
