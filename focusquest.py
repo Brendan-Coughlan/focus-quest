@@ -6,15 +6,15 @@ import winsound
 import json
 
 
-def print_welcome_banner():
+def print_welcome_banner() -> None:
     print("Welcome to Focus Quest!")
 
 
-def print_quest_status(name, minutes, seconds):
+def print_quest_status(name: str, minutes: int, seconds: int) -> None:
     print(f"{name} - Time remaining: {minutes:02d}:{seconds:02d}", end="\r", flush=True)
 
 
-def play_completion_sound():
+def play_completion_sound() -> None:
     winsound.Beep(523, 150)
     winsound.Beep(659, 150)
     winsound.Beep(784, 150)
@@ -26,7 +26,7 @@ def play_completion_sound():
     winsound.Beep(523, 150)
 
 
-def save_session(name, duration, elapsed_time, completed, filename="data/sessions.json"):
+def save_session(name: str, duration: int, elapsed_time: float, completed: bool, filename: str = "~/data/sessions.json") -> None:
     session = {
         "timestamp": time.time(),
         "name": name,
@@ -36,20 +36,20 @@ def save_session(name, duration, elapsed_time, completed, filename="data/session
     }
 
     try:
-        os.makedirs(os.path.dirname(filename), exist_ok=True)
+        os.makedirs(os.path.expanduser(os.path.dirname(filename)), exist_ok=True)
 
-        with open(filename, "r") as f:
+        with open(os.path.expanduser(filename), "r") as f:
             sessions = json.load(f)
     except (FileNotFoundError, json.JSONDecodeError):
         sessions = []
 
     sessions.append(session)
 
-    with open(filename, "w") as f:
+    with open(os.path.expanduser(filename), "w") as f:
         json.dump(sessions, f, indent=4)
 
 
-def parse_arguments():
+def parse_arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Focus Quest: A gamified command-line focus timer")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
@@ -62,7 +62,7 @@ def parse_arguments():
     return parser.parse_args()
 
 
-def validate_arguments(args):
+def validate_arguments(args: argparse.Namespace) -> bool:
     if args.command == "start":
         if args.duration <= 0:
             print("Duration must be a positive integer.")
@@ -73,7 +73,7 @@ def validate_arguments(args):
     return True
 
 
-def run_timer(duration, name):
+def run_timer(duration: int, name: str) -> None:
     start_time = time.monotonic()
     try:
         while True:
@@ -98,13 +98,13 @@ def run_timer(duration, name):
         save_session(name, duration, elapsed_time, False)
 
 
-def command_dispatcher(args):
+def command_dispatcher(args: argparse.Namespace) -> None:
     if args.command == "start":
         duration = args.duration * 60
         run_timer(duration, args.name)
     elif args.command == "history":
         try:
-            with open("data/sessions.json", "r") as f:
+            with open(os.path.expanduser("~/data/sessions.json"), "r") as f:
                 sessions = json.load(f)
                 for session in sessions:
                     timestamp = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(session["timestamp"]))
@@ -117,7 +117,7 @@ def command_dispatcher(args):
             print("No session history found.")
 
 
-def main():
+def main() -> None:
     print_welcome_banner()
 
     args = parse_arguments()
