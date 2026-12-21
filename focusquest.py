@@ -1,5 +1,6 @@
 import os
 import math
+import shutil
 import time
 import argparse
 import winsound
@@ -8,7 +9,11 @@ from sessions import save_session, load_sessions
 
 
 def print_welcome_banner() -> None:
-    print("Welcome to Focus Quest!")
+    width = shutil.get_terminal_size(fallback=(80, 24)).columns
+    print("=" * width)
+    print("FOCUS QUEST".center(width))
+    print("Every minute counts!".center(width))
+    print("=" * width)
 
 
 def print_quest_status(name: str, minutes: int, seconds: int) -> None:
