@@ -1,28 +1,9 @@
-import os
 import math
-import shutil
 import time
 import argparse
 import winsound
-import json
 from sessions import save_session, load_sessions
-
-
-def get_terminal_width() -> int:
-    return shutil.get_terminal_size(fallback=(80, 24)).columns
-
-
-def print_welcome_banner() -> None:
-    width = get_terminal_width()
-    print("=" * width)
-    print("FOCUS QUEST".center(width))
-    print("Every minute counts!".center(width))
-    print("=" * width)
-
-
-def print_quest_status(name: str, minutes: int, seconds: int) -> None:
-    width = get_terminal_width()
-    print(f"{name} - Time remaining: {minutes:02d}:{seconds:02d}".center(width), end="\r", flush=True)
+from display import get_terminal_width, print_banner, print_quest_summary, format_duration, print_history
 
 
 def play_completion_sound() -> None:
@@ -35,7 +16,7 @@ def play_completion_sound() -> None:
     winsound.Beep(784, 150)
     winsound.Beep(659, 150)
     winsound.Beep(523, 150)
-    
+
 
 def parse_arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Focus Quest: A gamified command-line focus timer")
@@ -75,7 +56,7 @@ def run_timer(duration: int, name: str) -> None:
             remaining_time = max(0, math.ceil(duration - elapsed_time))
 
             minutes, seconds = divmod(remaining_time, 60)
-            print_quest_status(name, minutes, seconds)
+            print_quest_summary(name, remaining_time)
             time.sleep(0.1)
             
             if remaining_time == 0:
@@ -93,21 +74,12 @@ def run_timer(duration: int, name: str) -> None:
 
 def command_dispatcher(args: argparse.Namespace) -> None:
     if args.command == "start":
-        print_welcome_banner()
+        print_banner()
         duration = args.duration * 60
         run_timer(duration, args.name)
     elif args.command == "history":
         sessions = load_sessions()
-        if not sessions:
-            print("No session history found.")
-        else:
-            for session in sessions[:args.limit]:
-                timestamp = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(session["timestamp"]))
-                name = session["name"]
-                duration = session["duration"]
-                elapsed_time = session["elapsed_time"]
-                completed = "Yes" if session["completed"] else "No"
-                print(f"{timestamp} - {name} - Duration: {duration} - Elapsed: {elapsed_time} - Completed: {completed}")
+        print_history(sessions, args.limit)
 
 
 def main() -> None:
