@@ -1,23 +1,11 @@
 import math
 import time
 import argparse
-import winsound
 from sessions import save_session, load_sessions
-from display import get_terminal_width, print_banner, print_quest_summary, format_duration, print_history
+from display import get_terminal_width, print_banner, print_quest_progress, format_duration, print_history
+from sfx import play_completion_sound, play_abandon_sound
 
-
-def play_completion_sound() -> None:
-    winsound.Beep(523, 150)
-    winsound.Beep(659, 150)
-    winsound.Beep(784, 150)
-    winsound.Beep(1047, 400)
-    time.sleep(1)
-    winsound.Beep(1047, 400)
-    winsound.Beep(784, 150)
-    winsound.Beep(659, 150)
-    winsound.Beep(523, 150)
-
-
+# Parse command-line arguments for the Focus Quest application.
 def parse_arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Focus Quest: A gamified command-line focus timer")
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -33,6 +21,7 @@ def parse_arguments() -> argparse.Namespace:
     return parser.parse_args()
 
 
+# Validate the command-line arguments for the Focus Quest application.
 def validate_arguments(args: argparse.Namespace) -> bool:
     if args.command == "start":
         if args.duration <= 0:
@@ -46,6 +35,7 @@ def validate_arguments(args: argparse.Namespace) -> bool:
     return True
 
 
+# Run the focus quest timer.
 def run_timer(duration: int, name: str) -> None:
     width = get_terminal_width()
     start_time = time.monotonic()
@@ -55,8 +45,7 @@ def run_timer(duration: int, name: str) -> None:
             elapsed_time = current_time - start_time
             remaining_time = max(0, math.ceil(duration - elapsed_time))
 
-            minutes, seconds = divmod(remaining_time, 60)
-            print_quest_summary(name, remaining_time)
+            print_quest_progress(name, remaining_time)
             time.sleep(0.1)
             
             if remaining_time == 0:
@@ -70,8 +59,10 @@ def run_timer(duration: int, name: str) -> None:
         print("\n" + "Quest abandoned!".center(width))
         
         save_session(name, duration, elapsed_time, False)
+        play_abandon_sound()
 
 
+# Dispatch the command based on the parsed arguments.
 def command_dispatcher(args: argparse.Namespace) -> None:
     if args.command == "start":
         print_banner()
@@ -82,6 +73,7 @@ def command_dispatcher(args: argparse.Namespace) -> None:
         print_history(sessions, args.limit)
 
 
+# The main entry point for the Focus Quest application.
 def main() -> None:
     args = parse_arguments()
 

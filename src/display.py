@@ -3,14 +3,17 @@ import time
 import tabulate
 
 
+# Get the terminal width.
 def get_terminal_width() -> int:
     return shutil.get_terminal_size(fallback=(80, 24)).columns
 
 
+# Format a timestamp into a human-readable string.
 def format_timestamp(timestamp: float) -> str:
     return time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(timestamp))
 
 
+# Format a duration in seconds into a human-readable string.
 def format_duration(seconds: int) -> str:
     hours, minutes = divmod(seconds, 3600)
     minutes, seconds = divmod(minutes, 60)
@@ -21,6 +24,7 @@ def format_duration(seconds: int) -> str:
     )
 
 
+# Print the banner for the Focus Quest application.
 def print_banner() -> None:
     width = get_terminal_width()
 
@@ -30,17 +34,21 @@ def print_banner() -> None:
     print("=" * width)
 
 
-def print_quest_summary(name: str, duration: int) -> None:
+# Print the progress of the current quest in the terminal.
+def print_quest_progress(name: str, duration: int) -> None:
     width = get_terminal_width()
+
     formatted_duration = format_duration(duration)
 
     print(f"{name} - {formatted_duration}".center(width), end="\r", flush=True)
 
 
+# Print a single history entry in the terminal.
 def print_history_entry(
     timestamp: str, name: str, duration: int, elapsed_time: int, completed: bool
 ) -> None:
     width = get_terminal_width()
+    
     formatted_timestamp = format_timestamp(timestamp)
     formatted_duration = format_duration(duration)
     formatted_elapsed = format_duration(elapsed_time)
@@ -53,6 +61,7 @@ def print_history_entry(
     )
 
 
+# Print the history of past focus quests in the terminal.
 def print_history(sessions: list[dict], limit: int) -> None:
     if not sessions:
         print("No session history found.")
