@@ -55,14 +55,15 @@ def run_timer(duration: int, name: str, silent: bool = False) -> None:
         print("\n" + "Quest complete!".center(width))
 
         save_session(name, duration, elapsed_time, True)
-        if not silent:
-            play_completion_sound()
     except KeyboardInterrupt:
         print("\n" + "Quest abandoned!".center(width))
         
         save_session(name, duration, elapsed_time, False)
         if not silent:
             play_abandon_sound()
+    finally:
+        if not silent and remaining_time == 0:
+            play_completion_sound()
 
 
 # Dispatch the command based on the parsed arguments.
