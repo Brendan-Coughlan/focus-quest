@@ -15,6 +15,7 @@ def parse_arguments() -> argparse.Namespace:
 
     start_parser.add_argument("-d", "--duration", help="The duration of the timer.", type=int, default=25)
     start_parser.add_argument("-n", "--name", help="The name of the quest.", type=str, default="Unnamed Quest")
+    start_parser.add_argument("-s", "--silent", help="Run the quest silently without sound effects.", action="store_true")
 
     history_parser.add_argument("-l", "--limit", help="Limit the number of history entries displayed.", type=int, default=10)
 
@@ -36,7 +37,7 @@ def validate_arguments(args: argparse.Namespace) -> bool:
 
 
 # Run the focus quest timer.
-def run_timer(duration: int, name: str) -> None:
+def run_timer(duration: int, name: str, silent: bool = False) -> None:
     width = get_terminal_width()
     start_time = time.monotonic()
     try:
@@ -54,12 +55,14 @@ def run_timer(duration: int, name: str) -> None:
         print("\n" + "Quest complete!".center(width))
 
         save_session(name, duration, elapsed_time, True)
-        play_completion_sound()
+        if not silent:
+            play_completion_sound()
     except KeyboardInterrupt:
         print("\n" + "Quest abandoned!".center(width))
         
         save_session(name, duration, elapsed_time, False)
-        play_abandon_sound()
+        if not silent:
+            play_abandon_sound()
 
 
 # Dispatch the command based on the parsed arguments.
@@ -67,7 +70,7 @@ def command_dispatcher(args: argparse.Namespace) -> None:
     if args.command == "start":
         print_banner()
         duration = args.duration * 60
-        run_timer(duration, args.name)
+        run_timer(duration, args.name, silent=args.silent)
     elif args.command == "history":
         sessions = load_sessions()
         print_history(sessions, args.limit)
